@@ -55,21 +55,28 @@ export default function Footer() {
             <ul className="space-y-3">
               <li>
                 <a
-                  href="#features"
+                  href="/#group-devotions"
                   className="text-neutral-600 transition-colors hover:text-emerald-600 dark:text-neutral-400 dark:hover:text-emerald-400">
-                  Features
+                  Group Devotions
                 </a>
               </li>
               <li>
                 <a
-                  href="#"
+                  href="/#how-it-works"
                   className="text-neutral-600 transition-colors hover:text-emerald-600 dark:text-neutral-400 dark:hover:text-emerald-400">
                   Reading Plans
                 </a>
               </li>
               <li>
                 <a
-                  href="#community"
+                  href="/#features"
+                  className="text-neutral-600 transition-colors hover:text-emerald-600 dark:text-neutral-400 dark:hover:text-emerald-400">
+                  Features
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/#community"
                   className="text-neutral-600 transition-colors hover:text-emerald-600 dark:text-neutral-400 dark:hover:text-emerald-400">
                   Community
                 </a>

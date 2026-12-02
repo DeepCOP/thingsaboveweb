@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import type { AdoptionAvatar, AdoptionGrowthPoint, AdoptionStat } from '@/src/types/adoption';
+import type { AdoptionAvatar, AdoptionGrowthPoint } from '@/src/types/adoption';
 
 const CHART_WIDTH = 920;
 const CHART_HEIGHT = 360;
@@ -17,7 +17,6 @@ type Point = AdoptionGrowthPoint & {
 };
 
 type AdoptionProps = {
-  stats: AdoptionStat[];
   growthData: AdoptionGrowthPoint[];
   axisLabels: string[];
   chartRangeLabel: string;
@@ -49,7 +48,6 @@ function buildSmoothPath(chartPoints: Point[]) {
 }
 
 export default function Adoption({
-  stats,
   growthData,
   axisLabels,
   chartRangeLabel,
@@ -103,7 +101,7 @@ export default function Adoption({
 
   return (
     <section
-      id="adoption"
+      id="community"
       ref={sectionRef}
       className="relative overflow-hidden bg-[linear-gradient(180deg,#f9fefd_0%,#eef9f8_45%,#e9f5f4_100%)] py-24 dark:bg-[linear-gradient(180deg,#041311_0%,#071c18_50%,#0a211d_100%)] sm:py-28">
       <div className="pointer-events-none absolute inset-0">
@@ -126,25 +124,6 @@ export default function Adoption({
             {copy.intro}
           </p>
         </motion.div>
-
-        <div className="grid gap-5 md:grid-cols-3">
-          {stats.map((stat, index) => (
-            <motion.div
-              key={stat.label}
-              initial={{ opacity: 0, y: 24 }}
-              animate={inView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.55, delay: 0.12 + index * 0.1 }}
-              className="rounded-[28px] border border-emerald-200/80 bg-white/90 px-8 py-8 text-center shadow-[0_18px_50px_-30px_rgba(16,185,129,0.35)] backdrop-blur dark:border-emerald-900/70 dark:bg-white/5 dark:shadow-[0_22px_50px_-35px_rgba(16,185,129,0.45)]">
-              <div
-                className={`text-5xl font-bold tracking-tight sm:text-6xl ${stat.valueClassName}`}>
-                {stat.value}
-              </div>
-              <p className="mt-4 text-lg text-slate-500 dark:text-slate-400 sm:text-[1.65rem] sm:leading-none sm:tracking-tight">
-                {stat.label}
-              </p>
-            </motion.div>
-          ))}
-        </div>
 
         <motion.div
           initial={{ opacity: 0, y: 30 }}

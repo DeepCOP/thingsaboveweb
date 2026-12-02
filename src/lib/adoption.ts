@@ -3,6 +3,7 @@ import 'server-only';
 import { endOfDay, format, startOfDay, subDays } from 'date-fns';
 import { unstable_cache } from 'next/cache';
 import { createClient } from '@supabase/supabase-js';
+import { isBetaSite } from '@/src/lib/site-channel';
 import type { Database } from '@/src/types/supabase.gen.types';
 import type { AdoptionAvatar, AdoptionMetrics } from '@/src/types/adoption';
 
@@ -15,6 +16,25 @@ type BehaviorSnapshotLite = Pick<
   Database['public']['Views']['user_behavior_snapshot']['Row'],
   'user_id' | 'last_activity_at' | 'last_seen'
 >;
+
+type PlanGroupLite = Pick<Database['public']['Tables']['plan_groups']['Row'], 'id' | 'start_date'>;
+
+type GroupProgressLite = Pick<
+  Database['public']['Tables']['plan_progress']['Row'],
+  'group_id' | 'completed_once'
+>;
+
+type StatCounts = {
+  readers: number;
+  activeThisWeek: number;
+  activeToday: number;
+  plansCompleted: number;
+  groupPlansCompleted: number;
+  activeGroupPlans: number;
+};
+
+// PostgREST caps each response (1000 rows by default), so long tables are read in pages.
+const PAGE_SIZE = 1000;
 
 const AVATAR_CLASSES = [
   'bg-[#1aa37a] text-white',
@@ -82,25 +102,108 @@ function buildAxisLabels(sampleDates: Date[]) {
   return AXIS_LABEL_INDEXES.map((index) => format(sampleDates[index], 'MMM d'));
 }
 
+async function fetchAllRows<T>(
+  fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
+) {
+  const rows: T[] = [];
+
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await fetchPage(from, from + PAGE_SIZE - 1);
+    if (error) throw error;
+
+    rows.push(...(data ?? []));
+    if (!data || data.length < PAGE_SIZE) return rows;
+  }
+}
+
+const formatCount = (value: number) => value.toLocaleString('en-US');
+
+function buildStats(counts: StatCounts) {
+  const neutral = 'text-slate-950 dark:text-white';
+  const emerald = 'text-emerald-600 dark:text-emerald-400';
+  const blue = 'text-blue-600 dark:text-blue-400';
+
+  return [
+    {
+      value: formatCount(counts.readers),
+      label: isBetaSite ? 'Beta testers' : 'Readers',
+      valueClassName: neutral,
+    },
+    {
+      value: formatCount(counts.activeThisWeek),
+      label: 'Active this week',
+      valueClassName: emerald,
+    },
+    { value: formatCount(counts.activeToday), label: 'Active today', valueClassName: blue },
+    {
+      value: formatCount(counts.plansCompleted),
+      label: 'Plans completed',
+      valueClassName: neutral,
+    },
+    {
+      value: formatCount(counts.groupPlansCompleted),
+      label: 'Group plans completed',
+      valueClassName: emerald,
+    },
+    {
+      value: formatCount(counts.activeGroupPlans),
+      label: 'Active group plans',
+      valueClassName: blue,
+    },
+  ];
+}
+
+/**
+ * A group plan counts once, however many members it has. Its members are the users with a
+ * plan_progress row for the group (created when the group is made or an invite is accepted).
+ * - Completed: every member has completed_once.
+ * - Active: has members, has started, and is not completed.
+ */
+function countGroupPlans(groups: PlanGroupLite[], groupProgress: GroupProgressLite[], now: Date) {
+  const memberProgress = new Map<string, { members: number; completed: number }>();
+
+  for (const progress of groupProgress) {
+    if (!progress.group_id) continue;
+
+    const entry = memberProgress.get(progress.group_id) ?? { members: 0, completed: 0 };
+    entry.members += 1;
+    if (progress.completed_once) entry.completed += 1;
+    memberProgress.set(progress.group_id, entry);
+  }
+
+  // start_date is a plain date column (yyyy-MM-dd), so a string comparison is enough.
+  const todayKey = format(now, 'yyyy-MM-dd');
+  let groupPlansCompleted = 0;
+  let activeGroupPlans = 0;
+
+  for (const group of groups) {
+    const progress = memberProgress.get(group.id);
+    if (!progress || progress.members === 0) continue;
+
+    if (progress.completed === progress.members) {
+      groupPlansCompleted += 1;
+    } else if (group.start_date <= todayKey) {
+      activeGroupPlans += 1;
+    }
+  }
+
+  return { groupPlansCompleted, activeGroupPlans };
+}
+
 function buildFallbackMetrics(now = new Date()): AdoptionMetrics {
   const endDate = endOfDay(now);
   const startDate = startOfDay(subDays(endDate, 16));
   const sampleDates = buildSampleDates(startDate, endDate);
 
   return {
-    stats: [
-      { value: '0', label: 'Readers', valueClassName: 'text-slate-950 dark:text-white' },
-      {
-        value: '0',
-        label: 'Active this week',
-        valueClassName: 'text-emerald-600 dark:text-emerald-400',
-      },
-      {
-        value: '0',
-        label: 'Active today',
-        valueClassName: 'text-blue-600 dark:text-blue-400',
-      },
-    ],
+    stats: buildStats({
+      readers: 0,
+      activeThisWeek: 0,
+      activeToday: 0,
+      plansCompleted: 0,
+      groupPlansCompleted: 0,
+      activeGroupPlans: 0,
+    }),
     growthData: sampleDates.map((date) => ({
       label: format(date, 'MMM d'),
       value: 0,
@@ -117,16 +220,37 @@ export const getAdoptionMetrics = unstable_cache(
       const supabase = createAdminClient();
       const now = new Date();
 
-      const [profilesResult, behaviorResult] = await Promise.all([
-        supabase
-          .from('profiles')
-          .select('id, first_name, last_name, created_at, last_seen')
-          .order('created_at', { ascending: true }),
-        supabase.from('user_behavior_snapshot').select('user_id, last_activity_at, last_seen'),
-      ]);
+      const [profilesResult, behaviorResult, plansCompletedResult, groups, groupProgress] =
+        await Promise.all([
+          supabase
+            .from('profiles')
+            .select('id, first_name, last_name, created_at, last_seen')
+            .order('created_at', { ascending: true }),
+          supabase.from('user_behavior_snapshot').select('user_id, last_activity_at, last_seen'),
+          // Solo plan completions only; group completions are counted per group below.
+          supabase
+            .from('plan_progress')
+            .select('id', { count: 'exact', head: true })
+            .is('group_id', null)
+            .eq('completed_once', true),
+          fetchAllRows<PlanGroupLite>((from, to) =>
+            supabase.from('plan_groups').select('id, start_date').order('id').range(from, to),
+          ),
+          fetchAllRows<GroupProgressLite>((from, to) =>
+            supabase
+              .from('plan_progress')
+              .select('group_id, completed_once')
+              .not('group_id', 'is', null)
+              .order('id')
+              .range(from, to),
+          ),
+        ]);
 
       if (profilesResult.error) throw profilesResult.error;
       if (behaviorResult.error) throw behaviorResult.error;
+      if (plansCompletedResult.error) throw plansCompletedResult.error;
+
+      const { groupPlansCompleted, activeGroupPlans } = countGroupPlans(groups, groupProgress, now);
 
       const profiles = (profilesResult.data ?? []) as ProfileLite[];
       const behaviors = (behaviorResult.data ?? []) as BehaviorSnapshotLite[];
@@ -219,23 +343,14 @@ export const getAdoptionMetrics = unstable_cache(
       }
 
       return {
-        stats: [
-          {
-            value: profiles.length.toLocaleString('en-US'),
-            label: 'Readers',
-            valueClassName: 'text-slate-950 dark:text-white',
-          },
-          {
-            value: activeThisWeek.toLocaleString('en-US'),
-            label: 'Active this week',
-            valueClassName: 'text-emerald-600 dark:text-emerald-400',
-          },
-          {
-            value: activeToday.toLocaleString('en-US'),
-            label: 'Active today',
-            valueClassName: 'text-blue-600 dark:text-blue-400',
-          },
-        ],
+        stats: buildStats({
+          readers: profiles.length,
+          activeThisWeek,
+          activeToday,
+          plansCompleted: plansCompletedResult.count ?? 0,
+          groupPlansCompleted,
+          activeGroupPlans,
+        }),
         growthData,
         axisLabels: buildAxisLabels(sampleDates),
         chartRangeLabel: formatRange(chartStartDate, chartEndDate),

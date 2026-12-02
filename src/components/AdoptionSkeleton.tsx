@@ -16,19 +16,6 @@ export default function AdoptionSkeleton() {
           <div className="mt-3 h-4 w-5/6 rounded-full bg-slate-200 dark:bg-slate-800" />
         </div>
 
-        <div className="grid gap-5 md:grid-cols-3">
-          {[0, 1, 2].map((card) => (
-            <div
-              key={card}
-              className="rounded-[28px] border border-emerald-200/80 bg-white/90 px-8 py-8 text-center shadow-[0_18px_50px_-30px_rgba(16,185,129,0.35)] backdrop-blur dark:border-emerald-900/70 dark:bg-white/5">
-              <div className="flex animate-pulse flex-col items-center">
-                <div className="h-12 w-20 rounded-full bg-slate-200 dark:bg-slate-800 sm:h-14 sm:w-24" />
-                <div className="mt-5 h-4 w-28 rounded-full bg-slate-200 dark:bg-slate-800 sm:w-36" />
-              </div>
-            </div>
-          ))}
-        </div>
-
         <div className="overflow-hidden rounded-[32px] border border-emerald-200/80 bg-white/90 p-5 shadow-[0_26px_70px_-40px_rgba(15,23,42,0.18)] backdrop-blur dark:border-emerald-900/70 dark:bg-white/5 sm:p-8">
           <div className="h-5 w-52 animate-pulse rounded-full bg-slate-200 dark:bg-slate-800 sm:w-64" />
 

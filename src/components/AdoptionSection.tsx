@@ -25,10 +25,15 @@ const adoptionCopy = isBetaSite
     };
 
 export default async function AdoptionSection() {
-  const adoptionMetrics = await getAdoptionMetrics();
-  const stats = adoptionMetrics.stats.map((stat, index) =>
-    index === 0 ? { ...stat, label: isBetaSite ? 'Beta testers' : 'Readers' } : stat,
-  );
+  const { growthData, axisLabels, chartRangeLabel, avatars } = await getAdoptionMetrics();
 
-  return <Adoption {...adoptionMetrics} stats={stats} copy={adoptionCopy} />;
+  return (
+    <Adoption
+      growthData={growthData}
+      axisLabels={axisLabels}
+      chartRangeLabel={chartRangeLabel}
+      avatars={avatars}
+      copy={adoptionCopy}
+    />
+  );
 }
