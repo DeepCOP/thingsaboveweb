@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { endOfDay, format, startOfDay, subDays } from 'date-fns';
+import { addDays, endOfDay, format, parseISO, startOfDay, subDays } from 'date-fns';
 import { unstable_cache } from 'next/cache';
 import { createClient } from '@supabase/supabase-js';
 import { isBetaSite } from '@/src/lib/site-channel';
@@ -17,12 +17,15 @@ type BehaviorSnapshotLite = Pick<
   'user_id' | 'last_activity_at' | 'last_seen'
 >;
 
-type PlanGroupLite = Pick<Database['public']['Tables']['plan_groups']['Row'], 'id' | 'start_date'>;
-
-type GroupProgressLite = Pick<
-  Database['public']['Tables']['plan_progress']['Row'],
-  'group_id' | 'completed_once'
->;
+type PlanGroupSchedule = Pick<
+  Database['public']['Tables']['plan_groups']['Row'],
+  'id' | 'start_date'
+> & {
+  devotional_plans: Pick<
+    Database['public']['Tables']['devotional_plans']['Row'],
+    'total_days'
+  > | null;
+};
 
 type StatCounts = {
   readers: number;
@@ -154,33 +157,24 @@ function buildStats(counts: StatCounts) {
 }
 
 /**
- * A group plan counts once, however many members it has. Its members are the users with a
- * plan_progress row for the group (created when the group is made or an invite is accepted).
- * - Completed: every member has completed_once.
- * - Active: has members, has started, and is not completed.
+ * Group plans follow a fixed schedule: day 1 is start_date, so the last day is
+ * start_date + total_days - 1. Each group counts once, however many members it has.
+ * - Completed: the last day has passed.
+ * - Active: it has started and the last day has not passed yet.
  */
-function countGroupPlans(groups: PlanGroupLite[], groupProgress: GroupProgressLite[], now: Date) {
-  const memberProgress = new Map<string, { members: number; completed: number }>();
-
-  for (const progress of groupProgress) {
-    if (!progress.group_id) continue;
-
-    const entry = memberProgress.get(progress.group_id) ?? { members: 0, completed: 0 };
-    entry.members += 1;
-    if (progress.completed_once) entry.completed += 1;
-    memberProgress.set(progress.group_id, entry);
-  }
-
-  // start_date is a plain date column (yyyy-MM-dd), so a string comparison is enough.
+function countGroupPlans(groups: PlanGroupSchedule[], now: Date) {
+  // Dates are compared as yyyy-MM-dd strings, which sort chronologically.
   const todayKey = format(now, 'yyyy-MM-dd');
   let groupPlansCompleted = 0;
   let activeGroupPlans = 0;
 
   for (const group of groups) {
-    const progress = memberProgress.get(group.id);
-    if (!progress || progress.members === 0) continue;
+    const totalDays = group.devotional_plans?.total_days;
+    if (!totalDays || totalDays < 1) continue;
 
-    if (progress.completed === progress.members) {
+    const lastDayKey = format(addDays(parseISO(group.start_date), totalDays - 1), 'yyyy-MM-dd');
+
+    if (lastDayKey < todayKey) {
       groupPlansCompleted += 1;
     } else if (group.start_date <= todayKey) {
       activeGroupPlans += 1;
@@ -220,37 +214,32 @@ export const getAdoptionMetrics = unstable_cache(
       const supabase = createAdminClient();
       const now = new Date();
 
-      const [profilesResult, behaviorResult, plansCompletedResult, groups, groupProgress] =
-        await Promise.all([
+      const [profilesResult, behaviorResult, personalCompletedResult, groups] = await Promise.all([
+        supabase
+          .from('profiles')
+          .select('id, first_name, last_name, created_at, last_seen')
+          .order('created_at', { ascending: true }),
+        supabase.from('user_behavior_snapshot').select('user_id, last_activity_at, last_seen'),
+        // Personal plan completions; group plans are counted per group from their schedule.
+        supabase
+          .from('plan_progress')
+          .select('id', { count: 'exact', head: true })
+          .is('group_id', null)
+          .eq('completed_once', true),
+        fetchAllRows<PlanGroupSchedule>((from, to) =>
           supabase
-            .from('profiles')
-            .select('id, first_name, last_name, created_at, last_seen')
-            .order('created_at', { ascending: true }),
-          supabase.from('user_behavior_snapshot').select('user_id, last_activity_at, last_seen'),
-          // Solo plan completions only; group completions are counted per group below.
-          supabase
-            .from('plan_progress')
-            .select('id', { count: 'exact', head: true })
-            .is('group_id', null)
-            .eq('completed_once', true),
-          fetchAllRows<PlanGroupLite>((from, to) =>
-            supabase.from('plan_groups').select('id, start_date').order('id').range(from, to),
-          ),
-          fetchAllRows<GroupProgressLite>((from, to) =>
-            supabase
-              .from('plan_progress')
-              .select('group_id, completed_once')
-              .not('group_id', 'is', null)
-              .order('id')
-              .range(from, to),
-          ),
-        ]);
+            .from('plan_groups')
+            .select('id, start_date, devotional_plans(total_days)')
+            .order('id')
+            .range(from, to),
+        ),
+      ]);
 
       if (profilesResult.error) throw profilesResult.error;
       if (behaviorResult.error) throw behaviorResult.error;
-      if (plansCompletedResult.error) throw plansCompletedResult.error;
+      if (personalCompletedResult.error) throw personalCompletedResult.error;
 
-      const { groupPlansCompleted, activeGroupPlans } = countGroupPlans(groups, groupProgress, now);
+      const { groupPlansCompleted, activeGroupPlans } = countGroupPlans(groups, now);
 
       const profiles = (profilesResult.data ?? []) as ProfileLite[];
       const behaviors = (behaviorResult.data ?? []) as BehaviorSnapshotLite[];
@@ -347,7 +336,8 @@ export const getAdoptionMetrics = unstable_cache(
           readers: profiles.length,
           activeThisWeek,
           activeToday,
-          plansCompleted: plansCompletedResult.count ?? 0,
+          // Plans completed = personal completions + completed group plans (once per group).
+          plansCompleted: (personalCompletedResult.count ?? 0) + groupPlansCompleted,
           groupPlansCompleted,
           activeGroupPlans,
         }),
