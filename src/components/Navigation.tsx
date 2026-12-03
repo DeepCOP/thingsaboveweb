@@ -15,7 +15,7 @@ const navLinks: NavLink[] = [
   { label: 'Group Devotions', sectionId: 'group-devotions' },
   { label: 'Reading Plans', sectionId: 'how-it-works' },
   { label: 'Features', sectionId: 'features' },
-  { label: 'Community', sectionId: 'community' },
+  { label: 'Readers', sectionId: 'readers' },
   { label: 'Ideas', href: IDEAS_DISCUSSIONS_URL },
   { label: 'Download', sectionId: 'download' },
 ];

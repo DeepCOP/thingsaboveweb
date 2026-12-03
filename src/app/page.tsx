@@ -18,12 +18,12 @@ export default function Home() {
       <Suspense fallback={<CommunityStatsSkeleton />}>
         <CommunityStatsSection />
       </Suspense>
-      <Community />
-      <Features />
-      <HowItWorks />
       <Suspense fallback={<AdoptionSkeleton />}>
         <AdoptionSection />
       </Suspense>
+      <Community />
+      <Features />
+      <HowItWorks />
       <DownloadSection />
     </main>
   );

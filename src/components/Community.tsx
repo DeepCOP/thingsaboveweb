@@ -46,9 +46,9 @@ export default function Community() {
     <section id="group-devotions" className="py-24 bg-white dark:bg-neutral-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div {...reveal} transition={{ duration: 0.6 }} className="text-center mb-14">
-          <h2 className="text-4xl sm:text-5xl font-bold text-neutral-900 dark:text-white mb-4">
+          <h2 className="text-4xl sm:text-5xl font-bold text-neutral-900 dark:text-white mb-4  leading-[1.05] tracking-tight   lg:text-6xl">
             Faith is Better
-            <span className="block mt-2 bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">
+            <span className="block mt-2 pb-3 bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">
               Together
             </span>
           </h2>
@@ -162,7 +162,7 @@ export default function Community() {
             <span>Start Your Group Devotion</span>
           </motion.button>
           <p className="text-sm text-neutral-500 dark:text-neutral-400">
-            Invite your community. Build a habit together.
+            Invite your friends. Build a habit together.
           </p>
         </motion.div>
       </div>

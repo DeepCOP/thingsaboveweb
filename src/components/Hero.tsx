@@ -47,7 +47,7 @@ export default function Hero() {
             transition={{ duration: 0.8, delay: 0.4 }}
             className="max-w-2xl mx-auto text-lg sm:text-xl text-neutral-600 dark:text-neutral-300 leading-relaxed">
             Read Scripture, share reflections, and build lasting spiritual habits with friends,
-            family, and your church community.
+            family, and your church.
           </motion.p>
 
           <motion.p

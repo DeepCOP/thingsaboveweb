@@ -15,7 +15,7 @@ export function CommunityStatsHeading() {
         Growing in Faith Together
       </h2>
       <p className="mt-2 text-base text-neutral-600 dark:text-neutral-300 sm:text-lg">
-        One community. One day at a time.
+        One day at a time.
       </p>
     </div>
   );

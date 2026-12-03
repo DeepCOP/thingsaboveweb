@@ -55,7 +55,7 @@ export default function CTA() {
           </h2>
 
           <p className="max-w-2xl mx-auto text-lg sm:text-xl text-emerald-50 leading-relaxed">
-            Bring your friends, family, or church community together through daily Scripture, shared
+            Bring your friends, family, or church together through daily Scripture, shared
             reflections, and meaningful fellowship.
           </p>
 

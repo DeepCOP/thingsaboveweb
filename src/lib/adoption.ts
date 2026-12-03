@@ -27,6 +27,11 @@ type PlanGroupSchedule = Pick<
   > | null;
 };
 
+type PersonalCompletionLite = Pick<
+  Database['public']['Tables']['plan_progress']['Row'],
+  'created_at' | 'updated_at'
+>;
+
 type StatCounts = {
   readers: number;
   activeThisWeek: number;
@@ -165,24 +170,40 @@ function buildStats(counts: StatCounts) {
 function countGroupPlans(groups: PlanGroupSchedule[], now: Date) {
   // Dates are compared as yyyy-MM-dd strings, which sort chronologically.
   const todayKey = format(now, 'yyyy-MM-dd');
-  let groupPlansCompleted = 0;
+  // A group plan counts as completed from the day after its last day.
+  const completionDates: Date[] = [];
   let activeGroupPlans = 0;
 
   for (const group of groups) {
     const totalDays = group.devotional_plans?.total_days;
     if (!totalDays || totalDays < 1) continue;
 
-    const lastDayKey = format(addDays(parseISO(group.start_date), totalDays - 1), 'yyyy-MM-dd');
+    const lastDay = addDays(parseISO(group.start_date), totalDays - 1);
 
-    if (lastDayKey < todayKey) {
-      groupPlansCompleted += 1;
+    if (format(lastDay, 'yyyy-MM-dd') < todayKey) {
+      completionDates.push(addDays(lastDay, 1));
     } else if (group.start_date <= todayKey) {
       activeGroupPlans += 1;
     }
   }
 
-  return { groupPlansCompleted, activeGroupPlans };
+  return { groupPlansCompleted: completionDates.length, activeGroupPlans, completionDates };
 }
+
+/** Running total of `dates` (sorted ascending) at each sample date. */
+function buildCumulativeSeries(dates: Date[], sampleDates: Date[]) {
+  let index = 0;
+
+  return sampleDates.map((sampleDate) => {
+    while (index < dates.length && dates[index].getTime() <= sampleDate.getTime()) {
+      index += 1;
+    }
+
+    return { label: format(sampleDate, 'MMM d'), value: index };
+  });
+}
+
+const sortByTime = (dates: Date[]) => dates.sort((left, right) => left.getTime() - right.getTime());
 
 function buildFallbackMetrics(now = new Date()): AdoptionMetrics {
   const endDate = endOfDay(now);
@@ -198,10 +219,8 @@ function buildFallbackMetrics(now = new Date()): AdoptionMetrics {
       groupPlansCompleted: 0,
       activeGroupPlans: 0,
     }),
-    growthData: sampleDates.map((date) => ({
-      label: format(date, 'MMM d'),
-      value: 0,
-    })),
+    readerGrowthData: buildCumulativeSeries([], sampleDates),
+    plansCompletedData: buildCumulativeSeries([], sampleDates),
     axisLabels: buildAxisLabels(sampleDates),
     chartRangeLabel: formatRange(startDate, endDate),
     avatars: [],
@@ -214,18 +233,21 @@ export const getAdoptionMetrics = unstable_cache(
       const supabase = createAdminClient();
       const now = new Date();
 
-      const [profilesResult, behaviorResult, personalCompletedResult, groups] = await Promise.all([
+      const [profilesResult, behaviorResult, personalCompletions, groups] = await Promise.all([
         supabase
           .from('profiles')
           .select('id, first_name, last_name, created_at, last_seen')
           .order('created_at', { ascending: true }),
         supabase.from('user_behavior_snapshot').select('user_id, last_activity_at, last_seen'),
-        // Personal plan completions; group plans are counted per group from their schedule.
-        supabase
-          .from('plan_progress')
-          .select('id', { count: 'exact', head: true })
-          .is('group_id', null)
-          .eq('completed_once', true),
+        fetchAllRows<PersonalCompletionLite>((from, to) =>
+          supabase
+            .from('plan_progress')
+            .select('created_at, updated_at')
+            .is('group_id', null)
+            .eq('completed_once', true)
+            .order('id')
+            .range(from, to),
+        ),
         fetchAllRows<PlanGroupSchedule>((from, to) =>
           supabase
             .from('plan_groups')
@@ -237,9 +259,11 @@ export const getAdoptionMetrics = unstable_cache(
 
       if (profilesResult.error) throw profilesResult.error;
       if (behaviorResult.error) throw behaviorResult.error;
-      if (personalCompletedResult.error) throw personalCompletedResult.error;
-
-      const { groupPlansCompleted, activeGroupPlans } = countGroupPlans(groups, now);
+      const {
+        groupPlansCompleted,
+        activeGroupPlans,
+        completionDates: groupCompletionDates,
+      } = countGroupPlans(groups, now);
 
       const profiles = (profilesResult.data ?? []) as ProfileLite[];
       const behaviors = (behaviorResult.data ?? []) as BehaviorSnapshotLite[];
@@ -280,20 +304,17 @@ export const getAdoptionMetrics = unstable_cache(
         : startOfDay(subDays(chartEndDate, 16));
       const sampleDates = buildSampleDates(chartStartDate, chartEndDate);
 
-      let createdIndex = 0;
-      const growthData = sampleDates.map((sampleDate) => {
-        while (
-          createdIndex < createdDates.length &&
-          createdDates[createdIndex].getTime() <= sampleDate.getTime()
-        ) {
-          createdIndex += 1;
-        }
+      const readerGrowthData = buildCumulativeSeries(createdDates, sampleDates);
 
-        return {
-          label: format(sampleDate, 'MMM d'),
-          value: createdIndex,
-        };
-      });
+      // Same parts as the "Plans completed" stat, so the chart ends on the stat's value.
+      const planCompletionDates = sortByTime([
+        ...personalCompletions.map(
+          (progress) =>
+            toDate(progress.updated_at) ?? toDate(progress.created_at) ?? chartStartDate,
+        ),
+        ...groupCompletionDates,
+      ]);
+      const plansCompletedData = buildCumulativeSeries(planCompletionDates, sampleDates);
 
       const avatars: AdoptionAvatar[] = [...profiles]
         .sort((left, right) => {
@@ -337,11 +358,12 @@ export const getAdoptionMetrics = unstable_cache(
           activeThisWeek,
           activeToday,
           // Plans completed = personal completions + completed group plans (once per group).
-          plansCompleted: (personalCompletedResult.count ?? 0) + groupPlansCompleted,
+          plansCompleted: personalCompletions.length + groupPlansCompleted,
           groupPlansCompleted,
           activeGroupPlans,
         }),
-        growthData,
+        readerGrowthData,
+        plansCompletedData,
         axisLabels: buildAxisLabels(sampleDates),
         chartRangeLabel: formatRange(chartStartDate, chartEndDate),
         avatars,
