@@ -4,7 +4,8 @@ import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import type { AdoptionAvatar, AdoptionGrowthPoint } from '@/src/types/adoption';
+import MetricsError from '@/src/components/MetricsError';
+import type { AdoptionGrowthPoint, AdoptionMetrics } from '@/src/types/adoption';
 
 const CHART_WIDTH = 460;
 const CHART_HEIGHT = 220;
@@ -38,11 +39,8 @@ const PLANS_COLORS: ChartColors = {
 };
 
 type AdoptionProps = {
-  readerGrowthData: AdoptionGrowthPoint[];
-  plansCompletedData: AdoptionGrowthPoint[];
-  axisLabels: string[];
-  chartRangeLabel: string;
-  avatars: AdoptionAvatar[];
+  /** null when the metrics failed to load. */
+  metrics: Omit<AdoptionMetrics, 'stats'> | null;
   copy: {
     headlineStart: string;
     headlineAccent: string;
@@ -209,14 +207,7 @@ function GrowthChart({
   );
 }
 
-export default function Adoption({
-  readerGrowthData,
-  plansCompletedData,
-  axisLabels,
-  chartRangeLabel,
-  avatars,
-  copy,
-}: AdoptionProps) {
+export default function Adoption({ metrics, copy }: AdoptionProps) {
   const router = useRouter();
   const sectionRef = useRef<HTMLElement | null>(null);
   const [inView, setInView] = useState(false);
@@ -265,39 +256,43 @@ export default function Adoption({
           </p>
         </motion.div>
 
-        <div className="grid gap-6 md:grid-cols-2">
-          <GrowthChart
-            id="reader-growth"
-            label={copy.chartLabel}
-            ariaLabel={copy.chartAriaLabel}
-            data={readerGrowthData}
-            axisLabels={axisLabels}
-            chartRangeLabel={chartRangeLabel}
-            colors={READER_COLORS}
-            inView={inView}
-            delay={0.2}
-          />
-          <GrowthChart
-            id="plans-completed"
-            label={copy.plansChartLabel}
-            ariaLabel={copy.plansChartAriaLabel}
-            data={plansCompletedData}
-            axisLabels={axisLabels}
-            chartRangeLabel={chartRangeLabel}
-            colors={PLANS_COLORS}
-            inView={inView}
-            delay={0.3}
-          />
-        </div>
+        {metrics ? (
+          <div className="grid gap-6 md:grid-cols-2">
+            <GrowthChart
+              id="reader-growth"
+              label={copy.chartLabel}
+              ariaLabel={copy.chartAriaLabel}
+              data={metrics.readerGrowthData}
+              axisLabels={metrics.axisLabels}
+              chartRangeLabel={metrics.chartRangeLabel}
+              colors={READER_COLORS}
+              inView={inView}
+              delay={0.2}
+            />
+            <GrowthChart
+              id="plans-completed"
+              label={copy.plansChartLabel}
+              ariaLabel={copy.plansChartAriaLabel}
+              data={metrics.plansCompletedData}
+              axisLabels={metrics.axisLabels}
+              chartRangeLabel={metrics.chartRangeLabel}
+              colors={PLANS_COLORS}
+              inView={inView}
+              delay={0.3}
+            />
+          </div>
+        ) : (
+          <MetricsError className="mx-auto w-full max-w-2xl" />
+        )}
 
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6, delay: 0.36 }}
           className="flex flex-col items-center justify-center gap-6 text-center sm:flex-row sm:text-left">
-          {avatars.length > 0 && (
+          {metrics && metrics.avatars.length > 0 && (
             <div className="flex -space-x-3">
-              {avatars.map((avatar) => (
+              {metrics.avatars.map((avatar) => (
                 <div
                   key={`${avatar.className}-${avatar.label}`}
                   className={`flex h-14 w-14 items-center justify-center rounded-full border-4 border-white font-semibold shadow-sm dark:border-[#0a211d] ${avatar.className} ${avatar.compact ? 'text-sm' : 'text-xl'}`}>

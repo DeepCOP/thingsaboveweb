@@ -35,17 +35,7 @@ const adoptionCopy = isBetaSite
     };
 
 export default async function AdoptionSection() {
-  const { readerGrowthData, plansCompletedData, axisLabels, chartRangeLabel, avatars } =
-    await getAdoptionMetrics();
+  const metrics = await getAdoptionMetrics();
 
-  return (
-    <Adoption
-      readerGrowthData={readerGrowthData}
-      plansCompletedData={plansCompletedData}
-      axisLabels={axisLabels}
-      chartRangeLabel={chartRangeLabel}
-      avatars={avatars}
-      copy={adoptionCopy}
-    />
-  );
+  return <Adoption metrics={metrics} copy={adoptionCopy} />;
 }

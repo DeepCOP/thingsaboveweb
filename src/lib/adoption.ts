@@ -204,175 +204,155 @@ function buildCumulativeSeries(dates: Date[], sampleDates: Date[]) {
 }
 
 const sortByTime = (dates: Date[]) => dates.sort((left, right) => left.getTime() - right.getTime());
-
-function buildFallbackMetrics(now = new Date()): AdoptionMetrics {
-  const endDate = endOfDay(now);
-  const startDate = startOfDay(subDays(endDate, 16));
-  const sampleDates = buildSampleDates(startDate, endDate);
-
-  return {
-    stats: buildStats({
-      readers: 0,
-      activeThisWeek: 0,
-      activeToday: 0,
-      plansCompleted: 0,
-      groupPlansCompleted: 0,
-      activeGroupPlans: 0,
-    }),
-    readerGrowthData: buildCumulativeSeries([], sampleDates),
-    plansCompletedData: buildCumulativeSeries([], sampleDates),
-    axisLabels: buildAxisLabels(sampleDates),
-    chartRangeLabel: formatRange(startDate, endDate),
-    avatars: [],
-  };
-}
-
-export const getAdoptionMetrics = unstable_cache(
+const getCachedAdoptionMetrics = unstable_cache(
   async (): Promise<AdoptionMetrics> => {
-    try {
-      const supabase = createAdminClient();
-      const now = new Date();
+    const supabase = createAdminClient();
+    const now = new Date();
 
-      const [profilesResult, behaviorResult, personalCompletions, groups] = await Promise.all([
+    const [profilesResult, behaviorResult, personalCompletions, groups] = await Promise.all([
+      supabase
+        .from('profiles')
+        .select('id, first_name, last_name, created_at, last_seen')
+        .order('created_at', { ascending: true }),
+      supabase.from('user_behavior_snapshot').select('user_id, last_activity_at, last_seen'),
+      fetchAllRows<PersonalCompletionLite>((from, to) =>
         supabase
-          .from('profiles')
-          .select('id, first_name, last_name, created_at, last_seen')
-          .order('created_at', { ascending: true }),
-        supabase.from('user_behavior_snapshot').select('user_id, last_activity_at, last_seen'),
-        fetchAllRows<PersonalCompletionLite>((from, to) =>
-          supabase
-            .from('plan_progress')
-            .select('created_at, updated_at')
-            .is('group_id', null)
-            .eq('completed_once', true)
-            .order('id')
-            .range(from, to),
-        ),
-        fetchAllRows<PlanGroupSchedule>((from, to) =>
-          supabase
-            .from('plan_groups')
-            .select('id, start_date, devotional_plans(total_days)')
-            .order('id')
-            .range(from, to),
-        ),
-      ]);
+          .from('plan_progress')
+          .select('created_at, updated_at')
+          .is('group_id', null)
+          .eq('completed_once', true)
+          .order('id')
+          .range(from, to),
+      ),
+      fetchAllRows<PlanGroupSchedule>((from, to) =>
+        supabase
+          .from('plan_groups')
+          .select('id, start_date, devotional_plans(total_days)')
+          .order('id')
+          .range(from, to),
+      ),
+    ]);
 
-      if (profilesResult.error) throw profilesResult.error;
-      if (behaviorResult.error) throw behaviorResult.error;
-      const {
+    if (profilesResult.error) throw profilesResult.error;
+    if (behaviorResult.error) throw behaviorResult.error;
+    const {
+      groupPlansCompleted,
+      activeGroupPlans,
+      completionDates: groupCompletionDates,
+    } = countGroupPlans(groups, now);
+
+    const profiles = (profilesResult.data ?? []) as ProfileLite[];
+    const behaviors = (behaviorResult.data ?? []) as BehaviorSnapshotLite[];
+    const behaviorMap = new Map(
+      behaviors
+        .filter((entry): entry is BehaviorSnapshotLite & { user_id: string } =>
+          Boolean(entry.user_id),
+        )
+        .map((entry) => [entry.user_id, entry]),
+    );
+
+    const createdDates = profiles
+      .map((profile) => toDate(profile.created_at))
+      .filter((date): date is Date => Boolean(date))
+      .sort((left, right) => left.getTime() - right.getTime());
+
+    const weekCutoff = subDays(now, 7);
+    const todayCutoff = subDays(now, 1);
+
+    const activeTimestamps = profiles
+      .map((profile) => {
+        const behavior = behaviorMap.get(profile.id);
+
+        return (
+          toDate(behavior?.last_activity_at) ??
+          toDate(behavior?.last_seen) ??
+          toDate(profile.last_seen)
+        );
+      })
+      .filter((date): date is Date => Boolean(date));
+
+    const activeThisWeek = activeTimestamps.filter((date) => date >= weekCutoff).length;
+    const activeToday = activeTimestamps.filter((date) => date >= todayCutoff).length;
+
+    const chartEndDate = endOfDay(now);
+    const chartStartDate = createdDates[0]
+      ? startOfDay(createdDates[0])
+      : startOfDay(subDays(chartEndDate, 16));
+    const sampleDates = buildSampleDates(chartStartDate, chartEndDate);
+
+    const readerGrowthData = buildCumulativeSeries(createdDates, sampleDates);
+
+    // Same parts as the "Plans completed" stat, so the chart ends on the stat's value.
+    const planCompletionDates = sortByTime([
+      ...personalCompletions.map(
+        (progress) => toDate(progress.updated_at) ?? toDate(progress.created_at) ?? chartStartDate,
+      ),
+      ...groupCompletionDates,
+    ]);
+    const plansCompletedData = buildCumulativeSeries(planCompletionDates, sampleDates);
+
+    const avatars: AdoptionAvatar[] = [...profiles]
+      .sort((left, right) => {
+        const leftBehavior = behaviorMap.get(left.id);
+        const rightBehavior = behaviorMap.get(right.id);
+
+        const leftDate =
+          toDate(leftBehavior?.last_activity_at) ??
+          toDate(leftBehavior?.last_seen) ??
+          toDate(left.last_seen) ??
+          toDate(left.created_at) ??
+          new Date(0);
+        const rightDate =
+          toDate(rightBehavior?.last_activity_at) ??
+          toDate(rightBehavior?.last_seen) ??
+          toDate(right.last_seen) ??
+          toDate(right.created_at) ??
+          new Date(0);
+
+        return rightDate.getTime() - leftDate.getTime();
+      })
+      .slice(0, 3)
+      .map((profile, index) => ({
+        label: getInitial(profile),
+        className: AVATAR_CLASSES[index % AVATAR_CLASSES.length],
+      }));
+
+    const remainingUsers = Math.max(profiles.length - avatars.length, 0);
+
+    if (remainingUsers > 0) {
+      avatars.push({
+        label: remainingUsers > 99 ? '99+' : `+${remainingUsers}`,
+        className: 'bg-[#3b82f6] text-white',
+        compact: remainingUsers > 9,
+      });
+    }
+
+    return {
+      stats: buildStats({
+        readers: profiles.length,
+        activeThisWeek,
+        activeToday,
+        plansCompleted: personalCompletions.length + groupPlansCompleted,
         groupPlansCompleted,
         activeGroupPlans,
-        completionDates: groupCompletionDates,
-      } = countGroupPlans(groups, now);
-
-      const profiles = (profilesResult.data ?? []) as ProfileLite[];
-      const behaviors = (behaviorResult.data ?? []) as BehaviorSnapshotLite[];
-      const behaviorMap = new Map(
-        behaviors
-          .filter((entry): entry is BehaviorSnapshotLite & { user_id: string } =>
-            Boolean(entry.user_id),
-          )
-          .map((entry) => [entry.user_id, entry]),
-      );
-
-      const createdDates = profiles
-        .map((profile) => toDate(profile.created_at))
-        .filter((date): date is Date => Boolean(date))
-        .sort((left, right) => left.getTime() - right.getTime());
-
-      const weekCutoff = subDays(now, 7);
-      const todayCutoff = subDays(now, 1);
-
-      const activeTimestamps = profiles
-        .map((profile) => {
-          const behavior = behaviorMap.get(profile.id);
-
-          return (
-            toDate(behavior?.last_activity_at) ??
-            toDate(behavior?.last_seen) ??
-            toDate(profile.last_seen)
-          );
-        })
-        .filter((date): date is Date => Boolean(date));
-
-      const activeThisWeek = activeTimestamps.filter((date) => date >= weekCutoff).length;
-      const activeToday = activeTimestamps.filter((date) => date >= todayCutoff).length;
-
-      const chartEndDate = endOfDay(now);
-      const chartStartDate = createdDates[0]
-        ? startOfDay(createdDates[0])
-        : startOfDay(subDays(chartEndDate, 16));
-      const sampleDates = buildSampleDates(chartStartDate, chartEndDate);
-
-      const readerGrowthData = buildCumulativeSeries(createdDates, sampleDates);
-
-      // Same parts as the "Plans completed" stat, so the chart ends on the stat's value.
-      const planCompletionDates = sortByTime([
-        ...personalCompletions.map(
-          (progress) =>
-            toDate(progress.updated_at) ?? toDate(progress.created_at) ?? chartStartDate,
-        ),
-        ...groupCompletionDates,
-      ]);
-      const plansCompletedData = buildCumulativeSeries(planCompletionDates, sampleDates);
-
-      const avatars: AdoptionAvatar[] = [...profiles]
-        .sort((left, right) => {
-          const leftBehavior = behaviorMap.get(left.id);
-          const rightBehavior = behaviorMap.get(right.id);
-
-          const leftDate =
-            toDate(leftBehavior?.last_activity_at) ??
-            toDate(leftBehavior?.last_seen) ??
-            toDate(left.last_seen) ??
-            toDate(left.created_at) ??
-            new Date(0);
-          const rightDate =
-            toDate(rightBehavior?.last_activity_at) ??
-            toDate(rightBehavior?.last_seen) ??
-            toDate(right.last_seen) ??
-            toDate(right.created_at) ??
-            new Date(0);
-
-          return rightDate.getTime() - leftDate.getTime();
-        })
-        .slice(0, 3)
-        .map((profile, index) => ({
-          label: getInitial(profile),
-          className: AVATAR_CLASSES[index % AVATAR_CLASSES.length],
-        }));
-
-      const remainingUsers = Math.max(profiles.length - avatars.length, 0);
-
-      if (remainingUsers > 0) {
-        avatars.push({
-          label: remainingUsers > 99 ? '99+' : `+${remainingUsers}`,
-          className: 'bg-[#3b82f6] text-white',
-          compact: remainingUsers > 9,
-        });
-      }
-
-      return {
-        stats: buildStats({
-          readers: profiles.length,
-          activeThisWeek,
-          activeToday,
-          // Plans completed = personal completions + completed group plans (once per group).
-          plansCompleted: personalCompletions.length + groupPlansCompleted,
-          groupPlansCompleted,
-          activeGroupPlans,
-        }),
-        readerGrowthData,
-        plansCompletedData,
-        axisLabels: buildAxisLabels(sampleDates),
-        chartRangeLabel: formatRange(chartStartDate, chartEndDate),
-        avatars,
-      };
-    } catch (error) {
-      console.error('Failed to load adoption metrics', error);
-      return buildFallbackMetrics();
-    }
+      }),
+      readerGrowthData,
+      plansCompletedData,
+      axisLabels: buildAxisLabels(sampleDates),
+      chartRangeLabel: formatRange(chartStartDate, chartEndDate),
+      avatars,
+    };
   },
   ['adoption-metrics'],
   { revalidate: 600 },
 );
+
+/** Returns null when the metrics can't be loaded, so sections can show an error state. */
+export async function getAdoptionMetrics(): Promise<AdoptionMetrics | null> {
+  try {
+    return await getCachedAdoptionMetrics();
+  } catch (error) {
+    console.error('Failed to load adoption metrics', error);
+    return null;
+  }
+}
