@@ -12,7 +12,7 @@ const inter = Inter({ subsets: ['latin'] });
 export const metadata: Metadata = {
   title: 'ThingsAbove - Daily Bible & Devotional Reading App',
   description:
-    'Grow your faith one day at a time with daily devotionals, reading plans, and a supportive community. Track progress and read together with friends.',
+    'Grow your faith one day at a time with daily devotionals, reading plans, and group devotions. Track progress and read together with friends.',
   openGraph: {
     images: [
       {

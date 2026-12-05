@@ -4,18 +4,31 @@ import { motion } from 'framer-motion';
 import { BookOpen, Calendar, Users, MessageCircle, Bot } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
+// Ordered by priority: group features first, then individual reading.
 const features = [
   {
+    icon: Users,
+    title: 'Group Devotional Plans',
+    description:
+      'Start a plan with friends, family, or your small group and read the same passages together each day.',
+  },
+  {
+    icon: MessageCircle,
+    title: 'Share Reflections & Encourage Others',
+    description:
+      'Share what you are learning with your group, respond to one another, and lift each other up along the way.',
+  },
+  {
     icon: BookOpen,
-    title: 'Daily Devotional Plans',
+    title: 'Daily Bible Reading Plans',
     description:
       'Choose from curated reading plans designed to deepen your understanding and strengthen your faith through consistent daily study.',
   },
   {
     icon: Calendar,
-    title: 'Track Your Reading Progress',
+    title: 'Track Individual & Group Progress',
     description:
-      'Monitor your spiritual journey with visual progress tracking, reading streaks, and completion milestones that keep you motivated.',
+      'Follow your own reading streaks and milestones, and see how your group is progressing through each plan.',
   },
   {
     icon: Bot,
@@ -23,18 +36,6 @@ const features = [
     description:
       'Get instant explanations, historical context, and thematic connections for any verse or passage with our integrated AI assistant.',
     span: 2,
-  },
-  {
-    icon: Users,
-    title: 'Read Together With Friends',
-    description:
-      'Create or join reading groups, share insights, and encourage one another as you grow in faith together.',
-  },
-  {
-    icon: MessageCircle,
-    title: 'Comment & Reflect Each Day',
-    description:
-      'Record personal reflections, share thoughts with your group, and engage in meaningful discussions about daily readings.',
   },
 ];
 
@@ -72,8 +73,8 @@ export default function Features() {
             </span>
           </h2>
           <p className="max-w-2xl mx-auto text-lg text-neutral-600 dark:text-neutral-300">
-            Powerful features designed to make daily Bible reading engaging, consistent, and
-            community-driven.
+            Built for reading together, with everything you need for your own daily time in the
+            Word.
           </p>
         </motion.div>
 

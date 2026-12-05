@@ -17,7 +17,8 @@ export type AdoptionAvatar = {
 
 export type AdoptionMetrics = {
   stats: AdoptionStat[];
-  growthData: AdoptionGrowthPoint[];
+  readerGrowthData: AdoptionGrowthPoint[];
+  plansCompletedData: AdoptionGrowthPoint[];
   axisLabels: string[];
   chartRangeLabel: string;
   avatars: AdoptionAvatar[];

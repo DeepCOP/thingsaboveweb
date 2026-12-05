@@ -21,8 +21,8 @@ export default function Footer() {
               </span>
             </div>
             <p className="mb-4 max-w-md text-neutral-600 dark:text-neutral-400">
-              Grow your faith one day at a time with daily devotionals, reading plans, and a
-              supportive community.
+              Grow your faith one day at a time with daily devotionals, reading plans, and group
+              devotions with friends.
             </p>
             <div className="flex items-center space-x-4">
               <a
@@ -55,23 +55,30 @@ export default function Footer() {
             <ul className="space-y-3">
               <li>
                 <a
-                  href="#features"
+                  href="/#group-devotions"
                   className="text-neutral-600 transition-colors hover:text-emerald-600 dark:text-neutral-400 dark:hover:text-emerald-400">
-                  Features
+                  Group Devotions
                 </a>
               </li>
               <li>
                 <a
-                  href="#"
+                  href="/#how-it-works"
                   className="text-neutral-600 transition-colors hover:text-emerald-600 dark:text-neutral-400 dark:hover:text-emerald-400">
                   Reading Plans
                 </a>
               </li>
               <li>
                 <a
-                  href="#community"
+                  href="/#features"
                   className="text-neutral-600 transition-colors hover:text-emerald-600 dark:text-neutral-400 dark:hover:text-emerald-400">
-                  Community
+                  Features
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/#readers"
+                  className="text-neutral-600 transition-colors hover:text-emerald-600 dark:text-neutral-400 dark:hover:text-emerald-400">
+                  Readers
                 </a>
               </li>
               <li>

@@ -8,6 +8,18 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useAuth } from '@/src/state/AuthContext';
 import { IDEAS_DISCUSSIONS_URL } from '@/src/lib/links';
 
+// Homepage section links (by element id), plus the external Ideas board.
+type NavLink = { label: string; sectionId: string } | { label: string; href: string };
+
+const navLinks: NavLink[] = [
+  { label: 'Group Devotions', sectionId: 'group-devotions' },
+  { label: 'Reading Plans', sectionId: 'how-it-works' },
+  { label: 'Features', sectionId: 'features' },
+  { label: 'Readers', sectionId: 'readers' },
+  { label: 'Ideas', href: IDEAS_DISCUSSIONS_URL },
+  { label: 'Download', sectionId: 'download' },
+];
+
 export default function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const { theme, setTheme } = useTheme();
@@ -91,34 +103,30 @@ export default function Navigation() {
           </div>
 
           <div className="hidden nav:flex items-center space-x-5 justify-center lg:space-x-8">
-            <button
-              onClick={() => navigateToSection('features')}
-              className="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors">
-              Features
-            </button>
-            <button
-              onClick={() => navigateToSection('how-it-works')}
-              className="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors">
-              How It Works
-            </button>
-            <button
-              onClick={() => navigateToSection('community')}
-              className="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors">
-              Community
-            </button>
-            <a
-              href={IDEAS_DISCUSSIONS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Ideas on GitHub (opens in a new tab)"
-              className="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors">
-              Ideas
-            </a>
-            <button
-              onClick={() => navigateToSection('download')}
-              className="text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors">
-              Download
-            </button>
+            {navLinks.map((link) => {
+              const className =
+                'text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white transition-colors';
+
+              return 'href' in link ? (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${link.label} on GitHub (opens in a new tab)`}
+                  className={className}>
+                  {link.label}
+                </a>
+              ) : (
+                <button
+                  key={link.label}
+                  type="button"
+                  onClick={() => navigateToSection(link.sectionId)}
+                  className={className}>
+                  {link.label}
+                </button>
+              );
+            })}
           </div>
 
           <div className="hidden nav:flex items-center space-x-4">
@@ -193,51 +201,34 @@ export default function Navigation() {
               transition={{ duration: 0.18, ease: 'easeOut' }}
               className="nav:hidden absolute top-16 left-4 right-4 origin-top rounded-xl border border-neutral-200 bg-white p-3 shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
               <div className="flex flex-col">
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigateToSection('features');
-                    setIsMenuOpen(false);
-                  }}
-                  className="px-3 py-2.5 text-left text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:text-white dark:hover:bg-neutral-800 rounded-lg transition-colors">
-                  Features
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigateToSection('how-it-works');
-                    setIsMenuOpen(false);
-                  }}
-                  className="px-3 py-2.5 text-left text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:text-white dark:hover:bg-neutral-800 rounded-lg transition-colors">
-                  How It Works
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigateToSection('community');
-                    setIsMenuOpen(false);
-                  }}
-                  className="px-3 py-2.5 text-left text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:text-white dark:hover:bg-neutral-800 rounded-lg transition-colors">
-                  Community
-                </button>
-                <a
-                  href={IDEAS_DISCUSSIONS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Ideas on GitHub (opens in a new tab)"
-                  onClick={() => setIsMenuOpen(false)}
-                  className="px-3 py-2.5 text-left text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:text-white dark:hover:bg-neutral-800 rounded-lg transition-colors">
-                  Ideas
-                </a>
-                <button
-                  type="button"
-                  onClick={() => {
-                    navigateToSection('download');
-                    setIsMenuOpen(false);
-                  }}
-                  className="px-3 py-2.5 text-left text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:text-white dark:hover:bg-neutral-800 rounded-lg transition-colors">
-                  Download
-                </button>
+                {navLinks.map((link) => {
+                  const className =
+                    'px-3 py-2.5 text-left text-sm text-neutral-600 hover:text-neutral-900 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:text-white dark:hover:bg-neutral-800 rounded-lg transition-colors';
+
+                  return 'href' in link ? (
+                    <a
+                      key={link.label}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${link.label} on GitHub (opens in a new tab)`}
+                      onClick={() => setIsMenuOpen(false)}
+                      className={className}>
+                      {link.label}
+                    </a>
+                  ) : (
+                    <button
+                      key={link.label}
+                      type="button"
+                      onClick={() => {
+                        navigateToSection(link.sectionId);
+                        setIsMenuOpen(false);
+                      }}
+                      className={className}>
+                      {link.label}
+                    </button>
+                  );
+                })}
 
                 <div className="my-2 border-t border-neutral-200 dark:border-neutral-800" />
 
