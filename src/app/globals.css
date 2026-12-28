@@ -117,3 +117,62 @@ html {
   color: #4f46e5;
   text-decoration: underline;
 }
+
+/* Article text in the public guides (see GuideLayout.tsx). :where() lets utility classes win. */
+@layer components {
+  :where(.guide-body) h2 {
+    @apply mb-4 mt-12 text-2xl font-bold leading-tight text-neutral-900 dark:text-white sm:text-3xl;
+  }
+  :where(.guide-body) h3 {
+    @apply mb-2 mt-8 text-xl font-semibold text-neutral-900 dark:text-white;
+  }
+  :where(.guide-body) p {
+    @apply my-4;
+  }
+  :where(.guide-body) ul {
+    @apply my-4 list-disc space-y-2 pl-6;
+  }
+  :where(.guide-body) ol {
+    @apply my-4 list-decimal space-y-2 pl-6;
+  }
+  :where(.guide-body) a {
+    @apply font-medium text-emerald-700 underline underline-offset-4 dark:text-emerald-400;
+  }
+  :where(.guide-body) blockquote {
+    @apply my-6 rounded-r-xl border-l-4 border-emerald-600 bg-emerald-50 px-5 py-4 text-neutral-800 dark:border-emerald-400 dark:bg-emerald-900/20 dark:text-neutral-100;
+  }
+  :where(.guide-body) table {
+    @apply w-full text-left text-base;
+  }
+  :where(.guide-body) th {
+    @apply border-b border-neutral-300 py-3 pr-4 align-bottom font-semibold text-neutral-900 dark:border-neutral-600 dark:text-white;
+  }
+  :where(.guide-body) tbody th {
+    @apply border-neutral-200 align-top dark:border-neutral-700;
+  }
+  :where(.guide-body) td {
+    @apply border-b border-neutral-200 py-3 pr-4 align-top dark:border-neutral-700;
+  }
+}
+
+/* Lets people print a guide or plan as a handout, including from dark mode. */
+@media print {
+  body {
+    padding-top: 0 !important;
+    background: #fff !important;
+  }
+  nav,
+  footer {
+    display: none !important;
+  }
+  .guide,
+  .guide * {
+    background: transparent !important;
+    color: #000 !important;
+  }
+  .guide li,
+  .guide tr,
+  .guide blockquote {
+    break-inside: avoid;
+  }
+}

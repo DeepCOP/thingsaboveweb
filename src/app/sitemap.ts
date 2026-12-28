@@ -1,7 +1,8 @@
 import type { MetadataRoute } from 'next';
+import { guides } from '@/src/lib/guides';
 import { SITE_URL } from '@/src/lib/site';
 
-// Add every new public page here. Sign-in and /plans pages are left out on purpose.
+// Add every new public page here. Sign-in and private /plans pages are left out on purpose.
 const PUBLIC_PATHS = [
   '',
   '/download',
@@ -13,5 +14,11 @@ const PUBLIC_PATHS = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return PUBLIC_PATHS.map((path) => ({ url: `${SITE_URL}${path}` }));
+  return [
+    ...PUBLIC_PATHS.map((path) => ({ url: `${SITE_URL}${path}` })),
+    ...Object.values(guides).map(({ path, updated }) => ({
+      url: `${SITE_URL}${path}`,
+      lastModified: updated,
+    })),
+  ];
 }
