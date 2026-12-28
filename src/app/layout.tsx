@@ -10,9 +10,9 @@ import Footer from '../components/Footer';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'ThingsAbove - Daily Bible & Devotional Reading App',
+  title: 'Things Above: Free Bible App for New Believers & Groups',
   description:
-    'Grow your faith one day at a time with daily devotionals, reading plans, and group devotions. Track progress and read together with friends.',
+    'Start reading the Bible with people you trust. Free daily plans for new believers, friends and small groups, with shared reflections. iPhone and Android.',
   openGraph: {
     images: [
       {

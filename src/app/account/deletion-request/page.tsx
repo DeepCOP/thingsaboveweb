@@ -86,7 +86,7 @@ export default function DeletionRequestPage() {
 
     lines.push('');
     lines.push('---');
-    lines.push('Sent from ThingsAbove Account Deletion Request page');
+    lines.push('Sent from Things Above Account Deletion Request page');
 
     return lines.join('\n');
   };
@@ -115,7 +115,7 @@ export default function DeletionRequestPage() {
         <div className="mb-8">
           <div className="mb-2 flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400">
             <Mail className="h-4 w-4" />
-            ThingsAbove Privacy
+            Things Above Privacy
           </div>
           <h1 className="text-3xl font-bold text-neutral-900 dark:text-white">
             Request Account Deletion

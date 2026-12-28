@@ -4,9 +4,9 @@ import LegalDocumentLayout from '@/src/components/LegalDocumentLayout';
 import { SITE_URL } from '@/src/lib/site';
 
 export const metadata: Metadata = {
-  title: 'Statement of Faith | ThingsAbove',
+  title: 'Statement of Faith | Things Above',
   description:
-    'Read the ThingsAbove Statement of Faith, which defines the theological baseline for content on the platform.',
+    'Read the Things Above Statement of Faith, which defines the theological baseline for content on the platform.',
   alternates: { canonical: `${SITE_URL}/statement-of-faith` },
 };
 
@@ -63,7 +63,7 @@ const sections = [
   {
     title: 'Content Alignment and Enforcement',
     paragraphs: [
-      'This Statement of Faith defines the theological baseline for content published on ThingsAbove. We expect plans, devotionals, and community submissions to remain consistent with historical Christian principles.',
+      'This Statement of Faith defines the theological baseline for content published on Things Above. We expect plans, devotionals, and community submissions to remain consistent with historical Christian principles.',
       'Content that materially rejects or undermines this foundation may be rejected, unpublished, or removed. Repeated or serious violations may result in account action. This standard is strictly enforced.',
     ],
   },
@@ -72,9 +72,9 @@ const sections = [
 export default function StatementOfFaithPage() {
   return (
     <LegalDocumentLayout
-      eyebrow="ThingsAbove Beliefs"
+      eyebrow="Things Above Beliefs"
       title="Statement of Faith"
-      summary="This statement explains the core Christian convictions that shape ThingsAbove. It also provides the doctrinal baseline used when evaluating submitted content on the platform."
+      summary="This statement explains the core Christian convictions that shape Things Above. It also provides the doctrinal baseline used when evaluating submitted content on the platform."
       updatedAt="March 19, 2026"
       sections={sections}
     />

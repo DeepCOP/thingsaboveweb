@@ -218,7 +218,7 @@ export default function CreatePlanPage() {
           <p className="font-semibold">Content standards</p>
           <p className="mt-2 leading-6">
             All submitted devotional content must not violate historical Christian principles.
-            ThingsAbove strictly enforces this standard. Review the{' '}
+            Things Above strictly enforces this standard. Review the{' '}
             <Link href="/terms" className="underline underline-offset-4">
               Terms of Service
             </Link>{' '}
