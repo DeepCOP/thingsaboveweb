@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 
 import LegalDocumentLayout from '@/src/components/LegalDocumentLayout';
+import { SITE_URL } from '@/src/lib/site';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy | ThingsAbove',
   description:
     'Read the ThingsAbove Privacy Policy, explaining how we collect, use, and protect your personal information.',
+  alternates: { canonical: `${SITE_URL}/privacy` },
 };
 
 const sections = [
@@ -73,13 +75,13 @@ const sections = [
     title: 'Changes to This Policy',
     paragraphs: [
       'We may update this Privacy Policy from time to time. If material changes are made, we will notify you by email and/or a prominent notice on the platform before the changes take effect.',
-      'Your continued use of ThingsAfter after updated Privacy Policy becomes effective constitutes acceptance of the revised policy.',
+      'Your continued use of ThingsAbove after the updated Privacy Policy becomes effective constitutes acceptance of the revised policy.',
     ],
   },
   {
     title: 'Contact',
     paragraphs: [
-      'If you have questions, concerns, or requests regarding this Privacy Policy or your personal information, you may contact us at:',
+      'If you have questions, concerns, or requests regarding this Privacy Policy or your personal information, you may contact us at info@thingsabove.life.',
     ],
     link: {
       text: 'Use our Account Deletion Request form to request full or partial deletion of your account and data.',

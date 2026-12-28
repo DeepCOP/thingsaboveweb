@@ -1,4 +1,6 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { SITE_URL } from '@/src/lib/site';
 import Hero from '@/src/components/Hero';
 import CommunityStatsSection from '@/src/components/CommunityStatsSection';
 import CommunityStatsSkeleton from '@/src/components/CommunityStatsSkeleton';
@@ -11,6 +13,10 @@ import DownloadSection from '@/src/components/DownloadSection';
 import FloatingDownload from '@/src/components/FloatingDownload';
 
 export const revalidate = 600;
+
+export const metadata: Metadata = {
+  alternates: { canonical: SITE_URL },
+};
 
 export default function Home() {
   return (

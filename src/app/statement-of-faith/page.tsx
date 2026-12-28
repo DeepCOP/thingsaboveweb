@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 
 import LegalDocumentLayout from '@/src/components/LegalDocumentLayout';
+import { SITE_URL } from '@/src/lib/site';
 
 export const metadata: Metadata = {
   title: 'Statement of Faith | ThingsAbove',
   description:
     'Read the ThingsAbove Statement of Faith, which defines the theological baseline for content on the platform.',
+  alternates: { canonical: `${SITE_URL}/statement-of-faith` },
 };
 
 const sections = [

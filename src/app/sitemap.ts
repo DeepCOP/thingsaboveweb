@@ -1,0 +1,17 @@
+import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/src/lib/site';
+
+// Add every new public page here. Sign-in and /plans pages are left out on purpose.
+const PUBLIC_PATHS = [
+  '',
+  '/download',
+  '/support',
+  '/statement-of-faith',
+  '/privacy',
+  '/terms',
+  '/account/deletion-request',
+];
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return PUBLIC_PATHS.map((path) => ({ url: `${SITE_URL}${path}` }));
+}

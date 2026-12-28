@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpen, Github, Instagram, Twitter } from 'lucide-react';
+import { BookOpen, Github } from 'lucide-react';
 import Link from 'next/link';
 import { IDEAS_DISCUSSIONS_URL } from '@/src/lib/links';
 
@@ -25,18 +25,6 @@ export default function Footer() {
               devotions with friends.
             </p>
             <div className="flex items-center space-x-4">
-              <a
-                href="#"
-                className="text-neutral-600 transition-colors hover:text-emerald-600 dark:text-neutral-400 dark:hover:text-emerald-400"
-                aria-label="Twitter">
-                <Twitter className="h-5 w-5" />
-              </a>
-              <a
-                href="#"
-                className="text-neutral-600 transition-colors hover:text-emerald-600 dark:text-neutral-400 dark:hover:text-emerald-400"
-                aria-label="Instagram">
-                <Instagram className="h-5 w-5" />
-              </a>
               <a
                 href={IDEAS_DISCUSSIONS_URL}
                 target="_blank"

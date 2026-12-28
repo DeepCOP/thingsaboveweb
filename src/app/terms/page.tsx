@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 
 import LegalDocumentLayout from '@/src/components/LegalDocumentLayout';
+import { SITE_URL } from '@/src/lib/site';
 
 export const metadata: Metadata = {
   title: 'Terms of Service | ThingsAbove',
   description:
     'Read the Terms of Service for ThingsAbove, including content standards tied to historical Christian principles.',
+  alternates: { canonical: `${SITE_URL}/terms` },
 };
 
 const sections = [
