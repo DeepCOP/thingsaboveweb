@@ -1,9 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { guides } from '@/src/lib/guides';
-
-const PUBLIC_PLAN_PATHS: string[] = [guides.newBelieverPlan.path, guides.couplesPlan.path];
-
 export const hasEnvVars = Boolean(
   process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
 );
@@ -52,9 +48,7 @@ export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   // Protect known private areas explicitly so unmatched URLs can render the public 404 page.
   // Add any future authenticated route prefixes here.
-  const isProtectedRoute =
-    (pathname === '/plans' || pathname.startsWith('/plans/')) &&
-    !PUBLIC_PLAN_PATHS.includes(pathname);
+  const isProtectedRoute = pathname === '/plans' || pathname.startsWith('/plans/');
 
   if (isProtectedRoute && !user) {
     // no user, potentially respond by redirecting the user to the login page

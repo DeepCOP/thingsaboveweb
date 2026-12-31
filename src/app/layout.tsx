@@ -6,6 +6,7 @@ import QueryProvider from '@/src/lib/queryClient';
 import { AuthProvider } from '@/src/state/AuthContext';
 import Navigation from '@/src/components/Navigation';
 import Footer from '../components/Footer';
+import { isBetaSite } from '@/src/lib/site-channel';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -13,6 +14,10 @@ export const metadata: Metadata = {
   title: 'Things Above: Free Bible App for New Believers & Groups',
   description:
     'Start reading the Bible with people you trust. Free daily plans for new believers, friends and small groups, with shared reflections. iPhone and Android.',
+  robots: {
+    index: !isBetaSite,
+    follow: true,
+  },
   openGraph: {
     images: [
       {

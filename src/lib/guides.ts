@@ -32,7 +32,7 @@ export const guides = {
     updated: FIRST_PUBLISHED,
   },
   newBelieverPlan: {
-    path: '/plans/new-believer-30-days',
+    path: '/reading-plans/new-believer-30-days',
     title: '30-Day Bible Reading Plan for New Believers (Free)',
     description:
       'A free 30-day Bible reading plan for new believers: the whole Gospel of John, then nine key chapters. One chapter and one question a day. No sign-up.',
@@ -64,7 +64,7 @@ export const guides = {
     updated: FIRST_PUBLISHED,
   },
   couplesPlan: {
-    path: '/plans/couples-14-days',
+    path: '/reading-plans/couples-14-days',
     title: '14-Day Bible Reading Plan for Couples (Free)',
     description:
       'A free 14-day Bible reading plan for couples. One chapter a day and one question to talk about together, whether you are dating, engaged or married.',

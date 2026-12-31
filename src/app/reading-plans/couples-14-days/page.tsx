@@ -88,7 +88,7 @@ export default function CouplesPlanPage() {
       nextStep={{
         title: 'Keep reading together',
         description:
-          'The free Things Above app has more than 100 reading plans. Pick one, follow it together and share what stands out, even on days when you’re apart.',
+          'The free Things Above app has many free reading plans. Pick one, follow it together and share what stands out, even on days when you’re apart.',
         href: '/download',
         cta: 'Get the free app',
       }}>

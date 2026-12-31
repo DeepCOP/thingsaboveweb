@@ -66,19 +66,19 @@ export default function Hero() {
             <motion.a
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              href="#new-believers"
+              href="#download"
               className="px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white text-lg font-semibold rounded-xl shadow-lg shadow-emerald-600/30 transition-all flex items-center space-x-2">
-              <BookOpen className="h-5 w-5" />
-              <span>New to faith? Start here</span>
+              <Users className="h-5 w-5" />
+              <span>Start a Group Devotion</span>
             </motion.a>
 
             <motion.a
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              href="#download"
+              href="#new-believers"
               className="px-8 py-4 bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-neutral-900 dark:text-white text-lg font-semibold rounded-xl shadow-lg border border-neutral-200 dark:border-neutral-700 transition-all flex items-center space-x-2">
-              <Users className="h-5 w-5" />
-              <span>Read with a friend</span>
+              <BookOpen className="h-5 w-5" />
+              <span>New to faith? Start here</span>
             </motion.a>
           </motion.div>
         </motion.div>

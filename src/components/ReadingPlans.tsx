@@ -43,8 +43,8 @@ export default function ReadingPlans() {
             </span>
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-neutral-600 dark:text-neutral-300">
-            Read one chapter a day, on your own or with friends. These are five of the more than 100
-            free plans in the app.
+            Read one chapter a day, on your own or with friends. These are five of many free plans
+            in the app.
           </p>
         </div>
 
