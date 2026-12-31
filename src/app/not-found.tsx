@@ -20,7 +20,7 @@ export default function NotFound() {
         </h1>
         <p className="mx-auto mt-6 max-w-md text-base leading-7 text-neutral-600 dark:text-neutral-300 sm:text-lg">
           The page you’re looking for doesn’t exist or may have moved. You can head home or keep
-          growing with ThingsAbove in the app.
+          growing with Things Above in the app.
         </p>
 
         <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">

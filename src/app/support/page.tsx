@@ -47,9 +47,9 @@ const faqs = [
       'If you see content that violates our Terms of Service or Statement of Faith, please report it using this support form. Select "Bug Report" or "Other" and include a link to the content and a brief description of the issue.',
   },
   {
-    question: 'Is ThingsAbove free to use?',
+    question: 'Is Things Above free to use?',
     answer:
-      'Yes, ThingsAbove is completely free to use. There are no subscription fees, and we do not sell your personal information. We are committed to keeping the platform accessible to everyone.',
+      'Yes, Things Above is completely free to use. There are no subscription fees, and we do not sell your personal information. We are committed to keeping the platform accessible to everyone.',
   },
   {
     question: 'How do I submit a prayer request?',
@@ -68,7 +68,7 @@ export default function SupportPage() {
   const buildMailBody = () => {
     const lines: string[] = [];
 
-    lines.push('ThingsAbove Support Request');
+    lines.push('Things Above Support Request');
     lines.push('===========================');
     lines.push('');
     lines.push(`Name: ${name || '(not provided)'}`);
@@ -82,7 +82,7 @@ export default function SupportPage() {
     lines.push(message.trim() || '(no message provided)');
     lines.push('');
     lines.push('---');
-    lines.push('Sent from ThingsAbove Support page');
+    lines.push('Sent from Things Above Support page');
 
     return lines.join('\n');
   };
@@ -117,7 +117,7 @@ export default function SupportPage() {
         <div className="mb-8">
           <div className="mb-2 flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400">
             <HelpCircle className="h-4 w-4" />
-            ThingsAbove Support
+            Things Above Support
           </div>
           <h1 className="text-3xl font-bold text-neutral-900 dark:text-white">
             How Can We Help You?

@@ -15,7 +15,7 @@ const adoptionCopy = isBetaSite
       headlineStart: 'Our first beta testers',
       headlineAccent: 'are already reading',
       intro:
-        'A small but growing group of early believers helping us shape the future of ThingsAbove, one day at a time.',
+        'A small but growing group of early believers helping us shape the future of Things Above, one day at a time.',
       chartLabel: 'Beta tester growth',
       chartAriaLabel: 'Beta tester growth chart',
       ...plansChartCopy,
@@ -26,7 +26,7 @@ const adoptionCopy = isBetaSite
       headlineStart: 'Our readers',
       headlineAccent: 'are already reading',
       intro:
-        'Believers are building a steady Bible reading rhythm with ThingsAbove, one day at a time.',
+        'Believers are building a steady Bible reading rhythm with Things Above, one day at a time.',
       chartLabel: 'Reader growth',
       chartAriaLabel: 'Reader growth chart',
       ...plansChartCopy,

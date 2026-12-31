@@ -2,7 +2,6 @@
 
 import { motion } from 'framer-motion';
 import { BookOpen, Users } from 'lucide-react';
-import { scrollToSection } from '@/src/lib/scroll';
 
 export default function Hero() {
   return (
@@ -25,7 +24,7 @@ export default function Hero() {
             className="inline-block">
             <span className="inline-flex items-center px-4 py-2 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-300 text-sm font-medium">
               <Users className="h-4 w-4 mr-2" />
-              Daily Bible Reading &middot; Group Devotions
+              Free Bible App &middot; New Believers &amp; Groups
             </span>
           </motion.div>
 
@@ -34,10 +33,10 @@ export default function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
             className="text-4xl sm:text-5xl lg:text-6xl font-bold text-neutral-900 dark:text-white leading-tight">
-            Grow in Faith.
+            Start reading the Bible.
             <br />
             <span className="bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">
-              Grow Together.
+              Bring a friend with you.
             </span>
           </motion.h1>
 
@@ -46,8 +45,8 @@ export default function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.4 }}
             className="max-w-2xl mx-auto text-lg sm:text-xl text-neutral-600 dark:text-neutral-300 leading-relaxed">
-            Read Scripture, share reflections, and build lasting spiritual habits with friends,
-            family, and your church.
+            Things Above is a free app for reading Scripture a day at a time with friends, family or
+            your church. New to faith? Start with the Gospel of John.
           </motion.p>
 
           <motion.p
@@ -64,25 +63,23 @@ export default function Hero() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.5 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-            <motion.button
-              type="button"
+            <motion.a
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => scrollToSection('download')}
+              href="#download"
               className="px-8 py-4 bg-emerald-600 hover:bg-emerald-700 text-white text-lg font-semibold rounded-xl shadow-lg shadow-emerald-600/30 transition-all flex items-center space-x-2">
               <Users className="h-5 w-5" />
               <span>Start a Group Devotion</span>
-            </motion.button>
+            </motion.a>
 
-            <motion.button
-              type="button"
+            <motion.a
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
-              onClick={() => scrollToSection('how-it-works')}
+              href="#new-believers"
               className="px-8 py-4 bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700 text-neutral-900 dark:text-white text-lg font-semibold rounded-xl shadow-lg border border-neutral-200 dark:border-neutral-700 transition-all flex items-center space-x-2">
               <BookOpen className="h-5 w-5" />
-              <span>Explore Reading Plans</span>
-            </motion.button>
+              <span>New to faith? Start here</span>
+            </motion.a>
           </motion.div>
         </motion.div>
       </div>

@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 
 import LegalDocumentLayout from '@/src/components/LegalDocumentLayout';
+import { SITE_URL } from '@/src/lib/site';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | ThingsAbove',
+  title: 'Privacy Policy | Things Above',
   description:
-    'Read the ThingsAbove Privacy Policy, explaining how we collect, use, and protect your personal information.',
+    'Read the Things Above Privacy Policy, explaining how we collect, use, and protect your personal information.',
+  alternates: { canonical: `${SITE_URL}/privacy` },
 };
 
 const sections = [
@@ -22,10 +24,10 @@ const sections = [
     paragraphs: [
       'Your account information is used to authenticate you, personalize your experience, display your profile, and enable communication related to the service (such as password resets or account notifications).',
       'Content and usage data are used to operate the platform, display reading plans, track progress, support community features, and improve the app over time.',
-      'We do not sell your personal information to any third party. We do not use your data for advertising or marketing unrelated to ThingsAbove.',
+      'We do not sell your personal information to any third party. We do not use your data for advertising or marketing unrelated to Things Above.',
     ],
     bullets: [
-      'To provide, maintain, and improve the ThingsAbove service.',
+      'To provide, maintain, and improve the Things Above service.',
       'To enforce our Terms of Service, Statement of Faith, and content standards.',
       'To communicate with you about your account or important service updates.',
       'To protect the security and integrity of the platform and its users.',
@@ -35,8 +37,8 @@ const sections = [
     title: 'Data Sharing and Disclosure',
     paragraphs: [
       'We do not share your personal information with third parties except as necessary to operate the service (e.g., hosting infrastructure, email delivery) or as required by law.',
-      'Any third-party service providers we engage are contractually obligated to protect your data and may only use it for the specific services they provide to ThingsAbove.',
-      'If ThingsAbove is involved in a merger, acquisition, or sale of assets, your data may be transferred as part of that transaction. You will be notified via email and/or a prominent notice on the platform of any change in ownership or data use.',
+      'Any third-party service providers we engage are contractually obligated to protect your data and may only use it for the specific services they provide to Things Above.',
+      'If Things Above is involved in a merger, acquisition, or sale of assets, your data may be transferred as part of that transaction. You will be notified via email and/or a prominent notice on the platform of any change in ownership or data use.',
     ],
   },
   {
@@ -58,7 +60,7 @@ const sections = [
   {
     title: 'Children and Minors',
     paragraphs: [
-      'ThingsAbove is not intended for children under the age of 13. We do not knowingly collect personal information from children under 13.',
+      'Things Above is not intended for children under the age of 13. We do not knowingly collect personal information from children under 13.',
       'If we become aware that a child under 13 has provided us with personal information, we will take steps to delete that information as soon as reasonably possible.',
     ],
   },
@@ -73,13 +75,13 @@ const sections = [
     title: 'Changes to This Policy',
     paragraphs: [
       'We may update this Privacy Policy from time to time. If material changes are made, we will notify you by email and/or a prominent notice on the platform before the changes take effect.',
-      'Your continued use of ThingsAfter after updated Privacy Policy becomes effective constitutes acceptance of the revised policy.',
+      'Your continued use of Things Above after the updated Privacy Policy becomes effective constitutes acceptance of the revised policy.',
     ],
   },
   {
     title: 'Contact',
     paragraphs: [
-      'If you have questions, concerns, or requests regarding this Privacy Policy or your personal information, you may contact us at:',
+      'If you have questions, concerns, or requests regarding this Privacy Policy or your personal information, you may contact us at info@thingsabove.life.',
     ],
     link: {
       text: 'Use our Account Deletion Request form to request full or partial deletion of your account and data.',
@@ -91,9 +93,9 @@ const sections = [
 export default function PrivacyPage() {
   return (
     <LegalDocumentLayout
-      eyebrow="ThingsAbove Legal"
+      eyebrow="Things Above Legal"
       title="Privacy Policy"
-      summary="This Privacy Policy explains how ThingsAbove collects, uses, and protects your personal information. We do not sell your data, and we are committed to keeping your information safe."
+      summary="This Privacy Policy explains how Things Above collects, uses, and protects your personal information. We do not sell your data, and we are committed to keeping your information safe."
       updatedAt="March 19, 2026"
       sections={sections}
     />

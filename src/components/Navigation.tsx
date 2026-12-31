@@ -13,7 +13,7 @@ type NavLink = { label: string; sectionId: string } | { label: string; href: str
 
 const navLinks: NavLink[] = [
   { label: 'Group Devotions', sectionId: 'group-devotions' },
-  { label: 'Reading Plans', sectionId: 'how-it-works' },
+  { label: 'Reading Plans', sectionId: 'reading-plans' },
   { label: 'Features', sectionId: 'features' },
   { label: 'Readers', sectionId: 'readers' },
   { label: 'Ideas', href: IDEAS_DISCUSSIONS_URL },
@@ -98,7 +98,7 @@ export default function Navigation() {
             onClick={() => router.push('/')}>
             <BookOpen className="h-6 w-6 text-emerald-600 dark:text-emerald-400" />
             <span className="text-lg font-semibold text-neutral-900 dark:text-white">
-              ThingsAbove
+              Things Above
             </span>
           </div>
 

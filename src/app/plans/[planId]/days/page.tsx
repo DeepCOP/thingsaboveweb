@@ -511,7 +511,7 @@ export default function PlanDaysPage() {
       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950">
         <p className="font-semibold">Before you submit</p>
         <p className="mt-2 leading-6">
-          ThingsAbove strictly enforces the rule that submitted content may not violate historical
+          Things Above strictly enforces the rule that submitted content may not violate historical
           Christian principles. Review the{' '}
           <Link href="/terms" className="underline underline-offset-4">
             Terms of Service
@@ -537,8 +537,8 @@ export default function PlanDaysPage() {
           />
           <label htmlFor="content-standards-acknowledgement" className="leading-6 text-amber-950">
             I confirm that this plan and all submitted devotional content do not violate historical
-            Christian principles, the ThingsAbove Terms of Service, or the ThingsAbove Statement of
-            Faith. I understand this standard is strictly enforced.
+            Christian principles, the Things Above Terms of Service, or the Things Above Statement
+            of Faith. I understand this standard is strictly enforced.
           </label>
         </div>
         {submissionError && (
